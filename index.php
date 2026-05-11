@@ -21,7 +21,8 @@ switch ($route) {
         require "app/controllers/HomeController.php";
         break;
     case "login":
-        // Modern Bootstrap placeholder for the Login page
+        require "app/controllers/LoginController.php";
+        break;
         echo '
         <div class="row justify-content-center mt-5">
             <div class="col-md-6">

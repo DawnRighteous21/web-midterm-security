@@ -4,8 +4,33 @@ require_once __DIR__ . "/../core/db.php";
 $db = Database::getConnection();
 $mode = $_SESSION["mode"];
 
+// 1. CSRF Token Generation
+// If a token doesn't exist for this session, generate a secure random one.
+if (empty($_SESSION["csrf_token"])) {
+    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+}
+
 // Handle new comment submission
 if ($_SERVER["REQUEST_METHOD"] === "POST" && !empty($_POST["content"])) {
+    // 2. CSRF Token Validation (Hardened Mode Only)
+    // We use hash_equals() to prevent timing attacks during string comparison.
+    if ($mode === "hardened") {
+        if (
+            !isset($_POST["csrf_token"]) ||
+            !hash_equals($_SESSION["csrf_token"], $_POST["csrf_token"])
+        ) {
+            die('
+            <div class="container mt-5">
+                <div class="alert alert-danger text-center shadow-sm border-0">
+                    <h4 class="fw-bold">403 Forbidden - CSRF Attack Detected</h4>
+                    <p class="mb-0">The CSRF token was missing or invalid. Request blocked.</p>
+                    <a href="?route=home" class="btn btn-danger mt-3">Return to Home</a>
+                </div>
+            </div>
+            ');
+        }
+    }
+
     $content = $_POST["content"];
 
     // For this demo, we hardcode the user_id to 2 ('victim') so we don't need a complex session manager
@@ -36,6 +61,10 @@ $comments = $stmt->fetchAll(PDO::FETCH_ASSOC);
         <div class="card shadow-sm border-0 mb-4">
             <div class="card-body bg-white">
                 <form method="POST" action="?route=home">
+                    <input type="hidden" name="csrf_token" value="<?= $_SESSION[
+                        "csrf_token"
+                    ] ?>">
+
                     <div class="mb-3">
                         <label class="form-label fw-bold text-muted">Post a Comment</label>
                         <textarea name="content" class="form-control shadow-sm" rows="3" required placeholder="Type your comment or inject a payload here..."></textarea>

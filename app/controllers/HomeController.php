@@ -5,7 +5,6 @@ $db = Database::getConnection();
 $mode = $_SESSION["mode"];
 
 // 1. CSRF Token Generation
-// If a token doesn't exist for this session, generate a secure random one.
 if (empty($_SESSION["csrf_token"])) {
     $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
 }
@@ -13,7 +12,6 @@ if (empty($_SESSION["csrf_token"])) {
 // Handle new comment submission
 if ($_SERVER["REQUEST_METHOD"] === "POST" && !empty($_POST["content"])) {
     // 2. CSRF Token Validation (Hardened Mode Only)
-    // We use hash_equals() to prevent timing attacks during string comparison.
     if ($mode === "hardened") {
         if (
             !isset($_POST["csrf_token"]) ||
@@ -32,9 +30,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !empty($_POST["content"])) {
     }
 
     $content = $_POST["content"];
-
-    // For this demo, we hardcode the user_id to 2 ('victim') so we don't need a complex session manager
-    $userId = 2;
+    $userId = 2; // Hardcoded victim user
 
     $insertStmt = $db->prepare(
         "INSERT INTO comments (user_id, content) VALUES (:user_id, :content)",
@@ -43,20 +39,44 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !empty($_POST["content"])) {
     $insertStmt->bindParam(":content", $content);
     $insertStmt->execute();
 
-    // Redirect to prevent form double-submission on page refresh
     header("Location: ?route=home");
     exit();
 }
 
-// Fetch all comments (Newest first)
+// Fetch all comments
 $stmt = $db->query(
     "SELECT users.username, comments.content FROM comments JOIN users ON comments.user_id = users.user_id ORDER BY comments.comment_id DESC",
 );
 $comments = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+// Handle Legacy Search (GET Request)
+$searchQuery = $_GET["q"] ?? "";
 ?>
 
 <div class="row justify-content-center">
     <div class="col-md-8">
+
+        <div class="card shadow-sm border-warning mb-4">
+            <div class="card-body bg-warning bg-opacity-10">
+                <h5 class="fw-bold text-dark mb-1">Legacy Search Feature</h5>
+                <p class="small text-muted mb-3">This component simulates a developer oversight (no output encoding) and uses a GET request to bypass the POST-only AI-WAF. It relies entirely on the Content Security Policy (CSP) for defense.</p>
+
+                <form method="GET" action="">
+                    <input type="hidden" name="route" value="home">
+                    <div class="input-group">
+                        <input type="text" name="q" class="form-control shadow-sm border-warning" placeholder="Test the CSP here..." required>
+                        <button type="submit" class="btn btn-warning fw-bold shadow-sm">Search</button>
+                    </div>
+                </form>
+
+                <?php if (!empty($searchQuery)): ?>
+                    <div class="mt-3 p-3 bg-white border border-warning rounded shadow-sm">
+                        <span class="text-muted small">Search Results For:</span><br>
+                        <span class="fs-5"><?= $searchQuery ?></span>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
 
         <div class="card shadow-sm border-0 mb-4">
             <div class="card-body bg-white">
@@ -64,9 +84,8 @@ $comments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <input type="hidden" name="csrf_token" value="<?= $_SESSION[
                         "csrf_token"
                     ] ?>">
-
                     <div class="mb-3">
-                        <label class="form-label fw-bold text-muted">Post a Comment</label>
+                        <label class="form-label fw-bold text-muted">Post a Secure Comment</label>
                         <textarea name="content" class="form-control shadow-sm" rows="3" required placeholder="Type your comment or inject a payload here..."></textarea>
                     </div>
                     <button type="submit" class="btn btn-primary fw-bold shadow-sm w-100">Post Comment</button>
@@ -88,9 +107,7 @@ $comments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 ) ?></h6>
                             </div>
                             <p class="mb-1 mt-2 text-dark fs-5">
-                                <?php // VULNERABLE: Renders raw HTML/JavaScript
-                                // HARDENED: Encodes special characters to neutralize scripts
-                                if ($mode === "hardened") {
+                                <?php if ($mode === "hardened") {
                                     echo htmlspecialchars(
                                         $comment["content"],
                                         ENT_QUOTES,

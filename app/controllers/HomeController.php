@@ -1,7 +1,6 @@
 <?php
-require_once __DIR__ . "/../core/db.php";
+require_once __DIR__ . "/../models/Comment.php";
 
-$db = Database::getConnection();
 $mode = $_SESSION["mode"];
 
 // 1. CSRF Token Generation
@@ -32,22 +31,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !empty($_POST["content"])) {
     $content = $_POST["content"];
     $userId = 2; // Hardcoded victim user
 
-    $insertStmt = $db->prepare(
-        "INSERT INTO comments (user_id, content) VALUES (:user_id, :content)",
-    );
-    $insertStmt->bindParam(":user_id", $userId);
-    $insertStmt->bindParam(":content", $content);
-    $insertStmt->execute();
+    // Delegate database insertion to the Model
+    Comment::create($userId, $content);
 
     header("Location: ?route=home");
     exit();
 }
 
-// Fetch all comments
-$stmt = $db->query(
-    "SELECT users.username, comments.content FROM comments JOIN users ON comments.user_id = users.user_id ORDER BY comments.comment_id DESC",
-);
-$comments = $stmt->fetchAll(PDO::FETCH_ASSOC);
+// Delegate data fetching to the Model
+$comments = Comment::fetchAll();
 
 // Handle Legacy Search (GET Request)
 $searchQuery = $_GET["q"] ?? "";

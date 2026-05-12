@@ -1,7 +1,6 @@
 <?php
-require_once __DIR__ . "/../core/db.php";
+require_once __DIR__ . "/../models/User.php";
 
-$db = Database::getConnection();
 $mode = $_SESSION["mode"];
 $error = "";
 $success = "";
@@ -10,48 +9,29 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $username = $_POST["username"] ?? "";
     $password = $_POST["password"] ?? "";
 
-    if ($mode === "vulnerable") {
-        // VULNERABLE: Direct string concatenation allows SQL Injection
-        // Exploit payload: admin' OR '1'='1
-        $sql = "SELECT * FROM users WHERE username = '$username' AND password = '$password'";
-        try {
-            $stmt = $db->query($sql);
-            $user = $stmt->fetch(PDO::FETCH_ASSOC);
-
-            if ($user) {
-                $success =
-                    "Welcome, " .
-                    $user["username"] .
-                    "! You are logged in as: " .
-                    $user["role"];
-            } else {
-                $error = "Invalid credentials.";
-            }
-        } catch (PDOException $e) {
-            $error = "SQL Error: " . $e->getMessage();
-        }
-    } else {
-        // HARDENED: Parameterized Query explicitly treats input as literal strings
-        $sql =
-            "SELECT * FROM users WHERE username = :username AND password = :password";
-        $stmt = $db->prepare($sql);
-
-        // Bind parameters
-        $stmt->bindParam(":username", $username);
-        $stmt->bindParam(":password", $password);
-        $stmt->execute();
-
-        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+    try {
+        // Delegate authentication logic to the Model
+        $user = User::authenticate($username, $password, $mode);
 
         if ($user) {
+            $safeUsername =
+                $mode === "hardened"
+                    ? htmlspecialchars($user["username"])
+                    : $user["username"];
+            $safeRole =
+                $mode === "hardened"
+                    ? htmlspecialchars($user["role"])
+                    : $user["role"];
             $success =
                 "Welcome, " .
-                htmlspecialchars($user["username"]) .
+                $safeUsername .
                 "! You are logged in as: " .
-                htmlspecialchars($user["role"]);
+                $safeRole;
         } else {
             $error = "Invalid credentials.";
         }
+    } catch (PDOException $e) {
+        $error = "SQL Error: " . $e->getMessage();
     }
 }
 ?>

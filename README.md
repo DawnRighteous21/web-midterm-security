@@ -151,5 +151,5 @@ Navigate to the Home page and locate the yellow "Legacy Search" box.
 
 Navigate to the Home page.
 
-- **Fail-Safe Trigger:** Manually append `&simulate_db_crash=true` to the end of the URL.
+- **Fail-Safe Trigger:** Manually append `&simulate_db_crash=true` to the end of the URL. *(Note: If your current URL does not already contain a question mark `?`, such as being on the base `index.php` route, use `?simulate_db_crash=true` instead).*
   - **Demo:** Prints a raw database stack trace in *Vulnerable* mode. Renders a secure, sanitized 500 Error page in *Hardened* mode.

@@ -1,9 +1,7 @@
 <?php
 $mode = $_SESSION["mode"] ?? "vulnerable";
-// Dynamic navbar color based on security mode
 $navColor = $mode === "hardened" ? "bg-primary" : "bg-danger";
 
-// Determine WAF button styling
 $wafEnabled = $_SESSION["waf_enabled"] ?? true;
 $wafStatusText = $wafEnabled ? "ON" : "OFF";
 $wafBtnClass = $wafEnabled ? "btn-success" : "btn-secondary";
@@ -15,7 +13,6 @@ $wafBtnClass = $wafEnabled ? "btn-success" : "btn-secondary";
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Midterm - Web Security</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="public/css/style.css">
 </head>
 <body class="bg-light">
     <nav class="navbar navbar-expand-lg navbar-dark <?= $navColor ?> shadow-sm">

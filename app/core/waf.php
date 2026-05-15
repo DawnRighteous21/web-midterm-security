@@ -1,5 +1,4 @@
 <?php
-// File: app/core/waf.php
 
 class AI_WAF
 {

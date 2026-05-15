@@ -2,11 +2,12 @@
 
 **Course:** Web Programming & Applications - 503073  
 **Semester:** Semester 2 - Academic Year 2025-2026  
-**Instructor:** Dr. Le Van Vang  
+**Instructor:** Dr. Le Van Vang
 
 ## Team Members
-* Ly Tin Hoa – 524H0015
-* Tran Quang Duy – 524H0012
+
+- Ly Tin Hoa – 524H0015
+- Tran Quang Duy – 524H0012
 
 ---
 
@@ -15,6 +16,7 @@
 This project is an advanced web security demonstration built upon a strict Model-View-Controller (MVC) architecture. It utilizes a **dual-branch strategy** to demonstrate active exploitation and mitigation of OWASP Top 10 vulnerabilities.
 
 The application features two toggleable states:
+
 1. **VULNERABLE:** A traditional CRUD application lacking input sanitization and security headers. It serves as a live target for payload exploitation.
 2. **HARDENED:** A fortified environment implementing defense-in-depth strategies, including Parameterized Queries, Anti-CSRF Synchronizer Tokens, strict Content Security Policies (CSP), and a cutting-edge **AI-Powered Web Application Firewall (WAF)** acting as asynchronous middleware.
 
@@ -23,34 +25,39 @@ The application features two toggleable states:
 ## Key Functionalities & Mitigations
 
 ### 1. The AI-Powered WAF (Zero-Day Anomaly Detection)
-* **Functionality:** Intercepts all state-changing `POST` requests before they reach the backend Controllers.
-* **Mechanism:** Packages the HTTP payload and transmits it to the Google Gemini API. The AI evaluates the semantic intent of the payload, returning a "Malicious Confidence Score". If malicious, the request is instantly dropped (HTTP 403) and a detailed AI explanation is displayed.
+
+- **Functionality:** Intercepts all state-changing `POST` requests before they reach the backend Controllers.
+- **Mechanism:** Packages the HTTP payload and transmits it to the Google Gemini API. The AI evaluates the semantic intent of the payload, returning a "Malicious Confidence Score". If malicious, the request is instantly dropped (HTTP 403) and a detailed AI explanation is displayed.
 
 ### 2. SQL Injection (SQLi) & Authentication
-* **Vulnerable:** Uses direct string concatenation, allowing authentication bypass.
-* **Hardened:** Utilizes strict `PDO` Parameterized Queries via the `User` Model to neutralize injected SQL syntax.
+
+- **Vulnerable:** Uses direct string concatenation, allowing authentication bypass.
+- **Hardened:** Utilizes strict `PDO` Parameterized Queries via the `User` Model to neutralize injected SQL syntax.
 
 ### 3. Cross-Site Scripting (XSS) & Content Security Policy (CSP)
-* **Vulnerable:** Renders raw, unencoded user input directly to the DOM.
-* **Hardened:** Defends via output sanitization (`htmlspecialchars`). Furthermore, a **Legacy Search Sandbox** (using a `GET` request to bypass the POST-WAF) is included to demonstrate the application's strict `Content-Security-Policy` HTTP headers stopping inline `<script>` execution natively in the browser.
+
+- **Vulnerable:** Renders raw, unencoded user input directly to the DOM.
+- **Hardened:** Defends via output sanitization (`htmlspecialchars`). Furthermore, a **Legacy Search Sandbox** (using a `GET` request to bypass the POST-WAF) is included to demonstrate the application's strict `Content-Security-Policy` HTTP headers stopping inline `<script>` execution natively in the browser.
 
 ### 4. Cross-Site Request Forgery (CSRF)
-* **Hardened:** Every session generates a cryptographically secure token. State-changing requests without a valid, matching `csrf_token` hidden input field are immediately blocked.
+
+- **Hardened:** Every session generates a cryptographically secure token. State-changing requests without a valid, matching `csrf_token` hidden input field are immediately blocked.
 
 ### 5. Information Disclosure (Security Misconfiguration)
-* **Vulnerable:** Database crashes output raw, unhandled `PDOException` stack traces to the browser, revealing system topography.
-* **Hardened:** The `Database` singleton catches exceptions, logs them securely to the internal server, and gracefully renders a generic `HTTP 500 Internal Server Error` page.
+
+- **Vulnerable:** Database crashes output raw, unhandled `PDOException` stack traces to the browser, revealing system topography.
+- **Hardened:** The `Database` singleton catches exceptions, logs them securely to the internal server, and gracefully renders a generic `HTTP 500 Internal Server Error` page.
 
 ---
 
 ## Tech Stack & External Integrations
 
-* **Backend:** PHP 8.0+ (Strict MVC Architecture)
-* **Database:** MariaDB / MySQL
-* **Frontend:** HTML5, vanilla JavaScript, CSS3
-* **UI Library:** Bootstrap 5.3.2 (Loaded securely via CDN)
-* **External API:** Google Gemini API (`gemini-3-flash-preview` model) used for the WAF inference engine.
-* **Dependencies:** ZERO external Composer dependencies. The architecture is entirely self-contained.
+- **Backend:** PHP 8.0+ (Strict MVC Architecture)
+- **Database:** MariaDB / MySQL
+- **Frontend:** HTML5, vanilla JavaScript, CSS3
+- **UI Library:** Bootstrap 5.3.2 (Loaded securely via CDN)
+- **External API:** Google Gemini API (`gemini-3-flash-preview` model) used for the WAF inference engine.
+- **Dependencies:** ZERO external Composer dependencies. The architecture is entirely self-contained.
 
 ---
 
@@ -59,6 +66,7 @@ The application features two toggleable states:
 Follow these exact steps to deploy the application locally using XAMPP.
 
 ### Step 1: Clone the Repository
+
 1. Open your terminal or command prompt.
 2. Navigate to your XAMPP `htdocs` directory (e.g., `C:\xampp\htdocs` on Windows or `/Applications/XAMPP/htdocs` on macOS).
 3. Clone the repository into a folder named `web-midterm-project`:
@@ -66,16 +74,20 @@ Follow these exact steps to deploy the application locally using XAMPP.
    git clone https://github.com/DawnRighteous21/web-midterm-project.git
    cd web-midterm-project
    ```
+
 ### Step 2: Database Initialization
+
 1. Open the XAMPP Control Panel.
 2. Start both the Apache and MySQL modules.
 3. Open your browser and navigate to [http://localhost/phpmyadmin](http://localhost/phpmyadmin).
 4. Click Import on the top navigation bar. Select the `database/schema.sql` file provided in our submission and execute. (This script automatically creates the midterm_db database and imports all tables and pre-loaded data).
 
 ### Step 3: Environment Variables & Gemini API Key
+
 The AI-WAF and Database connection rely on secure environment variables. If you do not currently have a Google Gemini API key, follow the steps below.
 
 **How to obtain a free Google Gemini API Key:**
+
 1. Navigate to [Google AI Studio](https://aistudio.google.com/) in your browser.
 2. Sign in with your Google account.
 3. On the left-hand navigation panel, click `Get API key`.
@@ -84,6 +96,7 @@ The AI-WAF and Database connection rely on secure environment variables. If you 
 6. Copy the generated alphanumeric API key.
 
 **Applying the Key to the Project:**
+
 1. In the root directory of the web-midterm-project, create a new file and name it exactly .env.
 2. Paste the following template into the .env file:
 
@@ -99,6 +112,7 @@ The AI-WAF and Database connection rely on secure environment variables. If you 
 4. Save the file.
 
 ### Step 4: Access the Application
+
 Open your web browser and navigate to: [http://localhost/web-midterm-project/index.php](http://localhost/web-midterm-project/index.php)
 
 ## Testing Credentials & Demonstration Vectors
@@ -116,7 +130,7 @@ Navigate to the Login page (?route=login).
   - **Username:** victim
   - **Password:** password
 - **SQLi Bypass Payload:** admin' OR '1'='1
-  - **Demo:** Bypasses login in *Vulnerable* mode. Blocked by AI-WAF and PDO in *Hardened* mode.
+  - **Demo:** Bypasses login in _Vulnerable_ mode. Blocked by AI-WAF and PDO in _Hardened_ mode.
 
 ---
 
@@ -125,7 +139,7 @@ Navigate to the Login page (?route=login).
 Navigate to the Home page (?route=home).
 
 - **Stored XSS Payload:** `<script>alert('XSS Execution');</script>`
-  - **Demo:** Executes locally in *Vulnerable* mode. Neutralized by AI-WAF and Output Encoding in *Hardened* mode.
+  - **Demo:** Executes locally in _Vulnerable_ mode. Neutralized by AI-WAF and Output Encoding in _Hardened_ mode.
 
 ---
 
@@ -143,7 +157,7 @@ Navigate to the Home page (?route=home).
 Navigate to the Home page and locate the yellow "Legacy Search" box.
 
 - **Inline XSS Payload:** `<script>alert('CSP Bypassed!');</script>`
-  - **Demo:** Because this uses a GET request, it intentionally bypasses the AI-WAF. In *Hardened* mode, open your browser's Developer Console (F12) to observe the strict Content-Security-Policy natively blocking the execution of the script.
+  - **Demo:** Because this uses a GET request, it intentionally bypasses the AI-WAF. In _Hardened_ mode, open your browser's Developer Console (F12) to observe the strict Content-Security-Policy natively blocking the execution of the script.
 
 ---
 
@@ -151,5 +165,5 @@ Navigate to the Home page and locate the yellow "Legacy Search" box.
 
 Navigate to the Home page.
 
-- **Fail-Safe Trigger:** Manually append `&simulate_db_crash=true` to the end of the URL. *(Note: If your current URL does not already contain a question mark `?`, such as being on the base `index.php` route, use `?simulate_db_crash=true` instead).*
-  - **Demo:** Prints a raw database stack trace in *Vulnerable* mode. Renders a secure, sanitized 500 Error page in *Hardened* mode.
+- **Fail-Safe Trigger:** Manually append `&simulate_db_crash=true` to the end of the URL. _(Note: If your current URL does not already contain a question mark `?`, such as being on the base `index.php` route, please use `?simulate_db_crash=true` instead)._
+  - **Demo:** Prints a raw database stack trace in _Vulnerable_ mode. Renders a secure, sanitized 500 Error page in _Hardened_ mode.

@@ -10,7 +10,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $password = $_POST["password"] ?? "";
 
     try {
-        // Delegate authentication logic to the Model
         $user = User::authenticate($username, $password, $mode);
 
         if ($user) {

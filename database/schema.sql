@@ -15,7 +15,6 @@ CREATE TABLE comments (
     FOREIGN KEY (user_id) REFERENCES users(user_id)
 );
 
--- Insert dummy data (Passwords are stored as plain text to easily demonstrate SQLi)
 INSERT INTO users (username, password, role) VALUES
 ('admin', 'admin123', 'admin'),
 ('victim', 'password', 'user');

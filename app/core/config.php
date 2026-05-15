@@ -1,5 +1,4 @@
 <?php
-// File: app/core/config.php
 
 function loadEnv($path)
 {
@@ -25,5 +24,4 @@ function loadEnv($path)
     }
 }
 
-// Load the variables from the root folder (two directories up from this file)
 loadEnv(__DIR__ . "/../../.env");

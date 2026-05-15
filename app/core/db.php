@@ -11,7 +11,6 @@ class Database
     {
         if (self::$instance === null) {
             try {
-                // NEW: Fail-proof presentation trigger
                 if (
                     isset($_GET["simulate_db_crash"]) &&
                     $_GET["simulate_db_crash"] === "true"
@@ -26,20 +25,17 @@ class Database
                 $user = $_ENV["DB_USER"];
                 $pass = $_ENV["DB_PASS"];
 
-                // Create a secure PDO connection
                 self::$instance = new PDO(
                     "mysql:host=$host;dbname=$dbname",
                     $user,
                     $pass,
                 );
 
-                // Set PDO to throw exceptions on errors
                 self::$instance->setAttribute(
                     PDO::ATTR_ERRMODE,
                     PDO::ERRMODE_EXCEPTION,
                 );
             } catch (PDOException $e) {
-                // Ensure session is started to check the current mode
                 if (session_status() === PHP_SESSION_NONE) {
                     session_start();
                 }

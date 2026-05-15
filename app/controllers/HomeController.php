@@ -3,14 +3,11 @@ require_once __DIR__ . "/../models/Comment.php";
 
 $mode = $_SESSION["mode"];
 
-// 1. CSRF Token Generation
 if (empty($_SESSION["csrf_token"])) {
     $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
 }
 
-// Handle new comment submission
 if ($_SERVER["REQUEST_METHOD"] === "POST" && !empty($_POST["content"])) {
-    // 2. CSRF Token Validation (Hardened Mode Only)
     if ($mode === "hardened") {
         if (
             !isset($_POST["csrf_token"]) ||
@@ -29,19 +26,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !empty($_POST["content"])) {
     }
 
     $content = $_POST["content"];
-    $userId = 2; // Hardcoded victim user
+    $userId = 2;
 
-    // Delegate database insertion to the Model
     Comment::create($userId, $content);
 
     header("Location: ?route=home");
     exit();
 }
 
-// Delegate data fetching to the Model
 $comments = Comment::fetchAll();
 
-// Handle Legacy Search (GET Request)
 $searchQuery = $_GET["q"] ?? "";
 ?>
 
@@ -114,6 +108,5 @@ $searchQuery = $_GET["q"] ?? "";
                 </div>
             </div>
         </div>
-
     </div>
 </div>
